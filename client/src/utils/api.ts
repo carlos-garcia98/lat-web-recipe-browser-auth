@@ -1,6 +1,7 @@
-import type { Recipe } from "../types";
+import type { Recipe, CurrentUser } from "../types";
 
 const RECIPES_URL = "http://localhost:3001";
+const AUTH_URL = "https://se-register-api.en.tripleten-services.com/v1";
 
 function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   return fetch(url, {
@@ -32,4 +33,21 @@ export function toggleLike(id: string, userId: string): Promise<Recipe> {
     method: "PUT",
     body: JSON.stringify({ userId }),
   });
+}
+
+async function authRequest(path: string, options: RequestInit = {}) {
+  const res = await fetch(`${AUTH_URL}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error.error || error.message || "Error de autenticación");
+  }
+
+  return res.json();
 }
