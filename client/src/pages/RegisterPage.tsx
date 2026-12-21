@@ -1,12 +1,25 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useFormWithValidation } from "../hooks/useFormWithValidation";
+import { registerUser } from "../utils/api";
 
 export default function RegisterPage() {
   const { values, errors, isValid, handleChange } = useFormWithValidation();
+  const navigate = useNavigate();
 
-  function handleSubmit(event: React.FormEvent) {
+  const [submitError, setSubmitError] = useState("");
+
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
 
     if (!isValid) return;
+
+    try {
+      await registerUser(values.email, values.password);
+      navigate("/login");
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Algo salió mal");
+    }
   }
 
   return (
@@ -24,6 +37,7 @@ export default function RegisterPage() {
         {errors.message && <p className="form__error">{errors.message}</p>}
       </div>
       <button className="form__submit-btn" type="submit" disabled={!isValid}>Enviar</button>
+      {submitError && <p className="form__error">{submitError}</p>}
     </form>
   )
 }

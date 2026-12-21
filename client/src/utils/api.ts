@@ -51,3 +51,30 @@ async function authRequest(path: string, options: RequestInit = {}) {
 
   return res.json();
 }
+
+export async function getCurrentUser(token: string): Promise<CurrentUser> {
+  const { data } = await authRequest("/users/me", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return data;
+}
+
+export async function loginUser(email: string, password: string): Promise<{ token: string; user: CurrentUser }> {
+  const { token } = await authRequest("/signin", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+
+  const user = await getCurrentUser(token);
+  return { token, user };
+}
+
+export async function registerUser(email: string, password: string): Promise<CurrentUser> {
+  const { data } = await authRequest("/signup", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+
+  return data;
+}
