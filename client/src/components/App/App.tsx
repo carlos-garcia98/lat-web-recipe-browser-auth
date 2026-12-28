@@ -11,9 +11,13 @@ import NotFoundPage from "../../pages/NotFoundPage";
 import LoginPage from "../../pages/LoginPage";
 import RegisterPage from "../../pages/RegisterPage";
 import { ProtectedRoute, PublicRoute } from "../ProtectedRoute/ProtectedRoute";
+import { toggleLike } from "../../utils/api";
+import { useAuth } from "../../contexts/AuthContext";
 import "./App.css";
 
 function App() {
+  const { currentUser } = useAuth();
+
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,11 +34,22 @@ function App() {
       });
   }, []);
 
+  async function handleToggleFavorite(id: string) {
+    if (!currentUser) return;
+
+    try {
+      const updated = await toggleLike(id, currentUser._id);
+      setRecipes((prev) => prev.map((r) => (r.id === id ? updated : r)));
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
   /** Muestra la carga y los errores dentro de la ruta principal en lugar de retornar antes de tiempo, para que las demás rutas sigan siendo accesibles. */
   function homeContent() {
     if (isLoading) return <p className="app__loading">Cargando...</p>;
     if (error) return <p className="app__message">No se pudieron cargar las recetas.</p>;
-    return <HomePage recipes={recipes} />;
+    return <HomePage recipes={recipes} onToggleFavorite={handleToggleFavorite} />;
   }
 
   return (
@@ -44,7 +59,7 @@ function App() {
           <Route path="/" element={homeContent()} />
           <Route
             path="/favorites"
-            element={<FavoritesPage recipes={recipes} />}
+            element={<FavoritesPage recipes={recipes} onToggleFavorite={handleToggleFavorite} />}
           />
           <Route path="/recipes/:id" element={<RecipePage recipes={recipes} />} />
         </Route>

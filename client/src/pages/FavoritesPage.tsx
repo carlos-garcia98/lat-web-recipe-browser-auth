@@ -1,14 +1,15 @@
 import type { Recipe } from '../types';
 import RecipeList from '../components/RecipeList/RecipeList';
-import { useFavorites } from '../contexts/FavoritesContext';
+import { useAuth } from '../contexts/AuthContext';
 
 type Props = {
   recipes: Recipe[];
+  onToggleFavorite: (id: string) => void;
 };
 
-function FavoritesPage({ recipes }: Props) {
-  const { favorites } = useFavorites();
-  const favorited = recipes.filter((r) => favorites.has(r.id));
+function FavoritesPage({ recipes, onToggleFavorite }: Props) {
+  const { currentUser } = useAuth();
+  const favorited = currentUser ? recipes.filter((r) => r.likes.includes(currentUser._id)) : [];
 
   return (
     <div className="app__container">
@@ -16,7 +17,7 @@ function FavoritesPage({ recipes }: Props) {
       {favorited.length === 0 ? (
         <p>Aún no tienes recetas en favoritos</p>
       ) : (
-        <RecipeList recipes={favorited} />
+        <RecipeList recipes={favorited} onToggleFavorite={onToggleFavorite} />
       )}
     </div>
   );

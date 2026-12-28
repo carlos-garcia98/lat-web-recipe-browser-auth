@@ -13,6 +13,6 @@ export type Recipe = {
 };
 
 export type CurrentUser = {
-  _id: String;
-  email: String;
+  _id: string;
+  email: string;
 }
